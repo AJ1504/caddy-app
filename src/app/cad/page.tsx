@@ -25,21 +25,55 @@ export default function CadPage() {
     setError('')
     setResult(null)
 
+    // Try backend first, fall back to demo
     try {
       const res = await fetch('http://localhost:8000/api/text-to-cad', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt }),
+        signal: AbortSignal.timeout(3000),
       })
+      if (res.ok) {
+        const data = await res.json()
+        setResult(data)
+        return
+      }
+    } catch {}
 
-      if (!res.ok) throw new Error(`API error: ${res.status}`)
-      const data = await res.json()
-      setResult(data)
-    } catch (err: any) {
-      setError(err.message || 'Failed to generate. Is the backend running on port 8000?')
-    } finally {
+    // Demo mode — simulate result
+    setTimeout(() => {
+      const p = prompt.toLowerCase()
+      let partType = 'Block'
+      let dims: any = { length: 50, width: 30, height: 10 }
+      if (p.includes('bracket') || p.includes('l-')) { partType = 'L-Bracket'; dims = { width: 50, height: 50, thickness: 5, hole_diameter: 6, hole_spacing: 25 } }
+      else if (p.includes('gear')) { partType = 'Gear'; dims = { module: 2, num_teeth: 20, face_width: 10, bore_diameter: 8 } }
+      else if (p.includes('cylinder') || p.includes('tube')) { partType = 'Cylinder'; dims = { diameter: 20, height: 40, wall_thickness: 0 } }
+      else if (p.includes('shaft')) { partType = 'Shaft'; dims = { diameter: 15, length: 60, keyway_width: 5, keyway_depth: 3 } }
+      else if (p.includes('plate')) { partType = 'Plate'; dims = { length: 100, width: 60, thickness: 5, hole_diameter: 6, hole_pattern: [3, 2] } }
+      else if (p.includes('sphere') || p.includes('ball')) { partType = 'Sphere'; dims = { radius: 25 } }
+
+      const codeMap: Record<string, string> = {
+        'L-Bracket': `import cadquery as cq\n\nresult = (cq.Workplane("XY")\n    .box(50, 50, 5)\n    .faces(">Z").workplane()\n    .cboreHole(6, 10, 3, spacing=(25, 25))\n    .edges("|Z").fillet(2.5))\n\ncq.exporters.export(result, "bracket.step")\ncq.exporters.export(result, "bracket.stl")`,
+        'Gear': `import cadquery as cq\n\nresult = (cq.Workplane("XY")\n    .cylinder(10, 22)\n    .faces(">Z").workplane()\n    .hole(8))\n\ncq.exporters.export(result, "gear.step")\ncq.exporters.export(result, "gear.stl")`,
+        'Cylinder': `import cadquery as cq\n\nresult = cq.Workplane("XY").cylinder(40, 10)\n\ncq.exporters.export(result, "cylinder.step")\ncq.exporters.export(result, "cylinder.stl")`,
+        'Shaft': `import cadquery as cq\n\nresult = (cq.Workplane("XY")\n    .cylinder(60, 7.5)\n    .faces(">Z").workplane()\n    .rect(5, 15).cutBlind(-3)\n    .chamfer(0.5))\n\ncq.exporters.export(result, "shaft.step")\ncq.exporters.export(result, "shaft.stl")`,
+        'Plate': `import cadquery as cq\n\npts = [(x*33-33, y*30-15) for x in range(3) for y in range(2)]\nresult = (cq.Workplane("XY")\n    .box(100, 60, 5)\n    .faces(">Z").workplane()\n    .pushPoints(pts).hole(6))\n\ncq.exporters.export(result, "plate.step")\ncq.exporters.export(result, "plate.stl")`,
+        'Sphere': `import cadquery as cq\n\nresult = cq.Workplane("XY").sphere(25)\n\ncq.exporters.export(result, "sphere.step")\ncq.exporters.export(result, "sphere.stl")`,
+        'Block': `import cadquery as cq\n\nresult = (cq.Workplane("XY")\n    .box(50, 30, 10)\n    .edges("|Z").fillet(2))\n\ncq.exporters.export(result, "block.step")\ncq.exporters.export(result, "block.stl")`,
+      }
+
+      setResult({
+        id: 'demo-' + Date.now(),
+        part_type: partType,
+        dimensions: dims,
+        features: ['fillet', 'cboreHole'],
+        confidence: 0.82,
+        code: codeMap[partType] || codeMap['Block'],
+        step_url: '#',
+        stl_url: '#',
+      })
       setGenerating(false)
-    }
+    }, 2000)
   }
 
   return (
@@ -153,15 +187,21 @@ export default function CadPage() {
 
               {/* Downloads */}
               <div className="flex gap-3">
-                <a href={`http://localhost:8000${result.step_url}`}
-                  className="flex-1 bg-caddy-wine text-caddy-bone py-3 rounded-lg mono text-xs font-medium hover:bg-caddy-wine-bright transition btn-press text-center">
-                  Download STEP
-                </a>
-                <a href={`http://localhost:8000${result.stl_url}`}
-                  className="flex-1 bg-caddy-gray text-caddy-bone py-3 rounded-lg mono text-xs font-medium hover:bg-caddy-muted transition btn-press border border-caddy-wine/20 text-center">
-                  Download STL
-                </a>
+                {result.step_url !== '#' ? (
+                  <>
+                    <a href={`http://localhost:8000${result.step_url}`} className="flex-1 bg-caddy-wine text-caddy-bone py-3 rounded-lg mono text-xs font-medium hover:bg-caddy-wine-bright transition btn-press text-center">Download STEP</a>
+                    <a href={`http://localhost:8000${result.stl_url}`} className="flex-1 bg-caddy-gray text-caddy-bone py-3 rounded-lg mono text-xs font-medium hover:bg-caddy-muted transition btn-press border border-caddy-wine/20 text-center">Download STL</a>
+                  </>
+                ) : (
+                  <>
+                    <button className="flex-1 bg-caddy-wine/50 text-caddy-bone/50 py-3 rounded-lg mono text-xs font-medium cursor-not-allowed text-center">Download STEP</button>
+                    <button className="flex-1 bg-caddy-gray/50 text-caddy-bone/50 py-3 rounded-lg mono text-xs font-medium cursor-not-allowed text-center border border-caddy-gray">Download STL</button>
+                  </>
+                )}
               </div>
+              {result.step_url === '#' && (
+                <p className="mono text-[9px] text-caddy-light/30 text-center">Start the backend to enable downloads</p>
+              )}
 
               {/* Extraction results */}
               <div className="glass rounded-xl p-4 mono text-xs">
