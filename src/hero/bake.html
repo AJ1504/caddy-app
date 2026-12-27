@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Bake stills</title><link rel="stylesheet" href="../base.css"><canvas id="c" style="display:block"></canvas>
+<script type="module">
+// Dev only. tools/shot-landing.py bake opens this page, feeds it real meshes and saves what it draws.
+import { createScene, M4 } from '../gl.js'
+const c = document.querySelector('#c'); let S
+const real = p => ({ ...p, v: new Float32Array(p.v), n: new Float32Array(p.n), i: new Uint32Array(p.i), e: new Float32Array(p.e) })
+// Fit by projected corners, so every still fills its frame.
+function fit(parts, pad, dist) {
+  const P = parts.flatMap(p => [...Array(8)].map((_, k) => M4.apply(p.st.m, [0, 1, 2].map(i => (k >> i & 1 ? p.box.max : p.box.min)[i]))))
+  if (S.shadow) P.push(...P.map(q => [q[0] + .42 * (q[2] - S.ground), q[1] + .3 * (q[2] - S.ground), S.ground, 1]))
+  S.cam.target = [0, 1, 2].map(i => (Math.min(...P.map(q => q[i])) + Math.max(...P.map(q => q[i]))) / 2); S.cam.shift = [0, 0]
+  const span = d => { S.cam.dist = d; const VP = S.matrices()[0], q = P.map(a => M4.apply(VP, a)), x = q.map(a => a[0] / a[3]), y = q.map(a => a[1] / a[3]); return [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)] }
+  let a = 100, b = 5000; for (let i = 0; i < 24; i++) { const d = Math.sqrt(a * b), q = span(d); Math.max(q[1] - q[0], q[3] - q[2]) / 2 > pad ? a = d : b = d }
+  const q = span(dist || b); S.cam.shift = [-(q[0] + q[1]) / 2, -(q[2] + q[3]) / 2]; return b
+}
+const STILLS = {
+  'rover-line': [960, 720, 'rover', { yaw: -.62, pitch: .38, line: 1.7 }, p => Object.assign(p.st, { fill: .09, ink: .95 })],
+  'rover-solid': [960, 720, 'rover', { yaw: -.62, pitch: .38 }],
+  'rover-xray': [960, 720, 'rover', { yaw: -.62, pitch: .5, line: 1.5 }, p => { if (/Lid|Tray/.test(p.name)) Object.assign(p.st, { solid: false, ink: .5 }) }],
+  'rover-size': [960, 720, 'rover', { yaw: -.62, pitch: .38, ghost: 'roverBig', line: 1.5 }],
+  'rover-apart': [960, 1100, 'rover', { yaw: -.72, pitch: .3 }, p => { const e = p.explode; p.st.m = M4.move(e[0] * 1.1, e[1] * .8, e[2] * 1.6) }],
+  clamp: [960, 720, 'clamp', { yaw: -.7, pitch: .36 }], gears: [960, 720, 'gears', { yaw: -.9, pitch: .7 }], box: [960, 720, 'box', { yaw: -.62, pitch: .5 }, p => { if (/lid/i.test(p.name)) p.st.m = M4.move(0, 0, 22) }],
+}
+window.names = Object.keys(STILLS)
+window.bake = (name, D, og) => {
+  const [w, h, id, o, each] = STILLS[name]; c.style.cssText = `display:block;width:${w}px;height:${h}px`; S ??= createScene(c, { maxDpr: 1 }); S.line = (o.line || 1.4) * 1.3
+  const own = D[id].parts.map(real), ghost = o.ghost ? D[o.ghost].parts.map(p => ({ ...real(p), name: 'g ' + p.name })) : []
+  S.setParts([...own, ...ghost]); Object.assign(S.cam, { yaw: o.yaw, pitch: o.pitch, fov: .42 })
+  for (const p of S.parts) p.st = { m: M4.id(), solid: !p.name.startsWith('g '), fill: 1, ink: p.name.startsWith('g ') ? .45 : .5, glow: 0 }
+  if (each) S.parts.forEach(each)
+  S.ground = Math.min(...own.map(p => p.box.min[2])); if (/line|apart/.test(name) || name === 'rover-xray') S.shadow = 0; else S.shadow = .22
+  fit(S.parts, .96); S.draw()
+  if (!og) return c.toDataURL('image/webp', .84)
+  const k = document.createElement('canvas'); k.width = 1200; k.height = 630; const x = k.getContext('2d'); x.fillStyle = '#1238c9'; x.fillRect(0, 0, 1200, 630)
+  x.strokeStyle = 'rgba(255,255,255,.12)'; for (let i = 30; i < 1200; i += 60) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 630); x.stroke() } for (let i = 15; i < 630; i += 60) { x.beginPath(); x.moveTo(0, i); x.lineTo(1200, i); x.stroke() }
+  x.drawImage(c, 505, 60, 680, 510); x.fillStyle = '#fff'; x.fontStretch = 'expanded'; x.letterSpacing = '-1.5px'; x.font = '650 76px Archivo'; x.fillText('Describe it.', 56, 285); x.fillText('Then build it.', 56, 368); x.font = '650 34px Archivo'; x.letterSpacing = '0px'; x.fillText('Caddy', 58, 92)
+  return k.toDataURL('image/jpeg', .86)
+}
+window.ready = document.fonts.load('650 76px Archivo').then(() => true)
+</script>

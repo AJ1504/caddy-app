@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caddy: describe it, then build it</title>
+<meta name="claude:search" content="Landing page for Caddy, a tool that turns a plain description into a real 3D design you can resize, print and put together. Scrolling draws a small robot in white lines, fills it in, pulls it apart with labels and drives it away. Royal blue blueprint look. Also called an AI CAD website or scroll story.">
+<meta name="description" content="Tell Caddy what you want to make in plain words. Get a real 3D model you can resize, check, print and put together step by step, right in your browser.">
+<meta name="theme-color" content="#1238c9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Caddy">
+<meta property="og:title" content="Describe it. Then build it.">
+<meta property="og:description" content="Plain words in, a real 3D model out. Resize it, check it, print it and put it together step by step.">
+<meta property="og:image" content="./src/hero/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A small desk rover drawn by Caddy on blue blueprint paper">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231238c9'/%3E%3Cpath d='M22.5 11.2A8 8 0 1 0 22.5 20.8' fill='none' stroke='%23fff' stroke-width='4.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ffb000'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<script>if('WebGL2RenderingContext'in window&&'DecompressionStream'in window)document.documentElement.className='live'</script>
+<link rel="stylesheet" href="./src/base.css">
+<link rel="stylesheet" href="./src/landing.css">
+<script type="module" src="./src/landing.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Caddy","applicationCategory":"DesignApplication","operatingSystem":"Any modern web browser","description":"Describe a physical thing in plain words and get a real 3D model you can resize, check, export as STEP or STL and build step by step."}</script>
+</head>
+<body>
+<a class="skip" href="#how">Skip the animation</a>
+<header class="nav" id="nav">
+  <a class="mark" href="#top">Caddy</a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a href="#test">Testing</a><a href="#build">Build steps</a><a href="#start">Starters</a><a href="#meet">Meet Caddy</a></nav>
+  <a class="btn quiet" href="./studio.html">Open studio</a>
+</header>
+<main id="top">
+<section class="film" id="film" aria-label="A desk rover, from drawing to driving">
+  <div class="stage" id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <svg id="ink" aria-hidden="true"><path id="leads"/><path id="dim"/><text id="dimt" text-anchor="end"></text></svg>
+    <div id="tags" aria-hidden="true"></div>
+
+    <div class="cap c0"><div>
+      <h1><span>Describe it.</span> <span>Then build it.</span></h1>
+      <p>Say what you want in plain words. Caddy models it in 3D and shows you how to put it together.</p>
+      <form class="ask" action="./studio.html">
+        <label for="ask">What do you want to make?</label>
+        <div><input id="ask" name="ask" autocomplete="off" maxlength="600" enterkeyhint="go" placeholder="A headphone stand"><button class="btn">Make it</button></div>
+      </form>
+    </div></div>
+    <img class="still" src="./src/hero/rover-line.webp" width="960" height="720" alt="Line drawing of a small two-wheeled desk rover" loading="lazy">
+
+    <div class="cap c1"><div>
+      <h2>Lines become a solid.</h2>
+      <p>This is real CAD geometry, not a picture. Every face and hole has an exact size.</p>
+    </div></div>
+
+    <div class="cap c2"><div>
+      <h2>Every part has a job.</h2>
+      <p>Eight you print, six you buy.</p>
+    </div></div>
+    <img class="still" src="./src/hero/rover-apart.webp" width="960" height="1100" alt="The rover pulled apart: lid, controller, motor driver, deck, battery, sonar eyes, motors, tray, wheels, tyres and nose skid" loading="lazy">
+
+    <div class="cap c3"><div>
+      <h2>Make it bigger.</h2>
+      <label class="dial" for="wheel"><span>Wheel diameter</span><output id="wheelv" for="wheel">46 mm</output><input id="wheel" type="range" min="36" max="64" step="1" value="46"></label>
+      <p>Sizes are sliders. Drag this one: the wheel grows and the rest makes room. No AI needed.</p>
+    </div></div>
+
+    <div class="cap c4"><div>
+      <h2>Yours is one sentence away.</h2>
+      <div class="acts"><a class="btn" href="./studio.html">Open studio</a><a class="btn quiet" href="./studio.html#rover">Start from this rover</a></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <h2>From a sentence to a thing.</h2>
+  <div class="strip">
+    <figure><blockquote>“A palm-size robot that sees with sonar eyes”</blockquote><figcaption><b>You say it.</b> Plain words are fine. Add sizes if you know them.</figcaption></figure>
+    <figure><img src="./src/hero/rover-line.webp" width="960" height="720" alt="The rover as a line drawing" loading="lazy"><figcaption><b>Caddy models it.</b> The AI writes the design, and a CAD engine in your browser builds it.</figcaption></figure>
+    <figure><img src="./src/hero/rover-size.webp" width="960" height="720" alt="The rover next to a longer, taller version of itself in outline" loading="lazy"><figcaption><b>You resize it.</b> Drag a slider and the model is rebuilt to match.</figcaption></figure>
+    <figure><img src="./src/hero/rover-xray.webp" width="960" height="720" alt="The rover with a see-through shell, showing the motors, battery and boards inside" loading="lazy"><figcaption><b>Caddy checks it.</b> It looks for parts that collide, steep overhangs, thin walls and anything too big for your print bed.</figcaption></figure>
+  </div>
+</section>
+
+<section class="how prove" id="test">
+    <h2>Test it before you print it.</h2>
+    <div class="strip three">
+      <figure><img src="./src/hero/look-inside.webp" width="960" height="720" alt="The rover cut in half, with hatched cut faces and the boards, motor and battery visible inside" loading="lazy"><figcaption><b>Look inside.</b> Slice through any design and see how the parts sit together.</figcaption></figure>
+      <figure><img src="./src/hero/stress.webp" width="960" height="720" alt="The headphone hook in the stress test, coloured to show where it works hardest" loading="lazy"><figcaption><b>Push on it.</b> See where it bends and how much more it could take. It is an estimate, so test the real one too.</figcaption></figure>
+      <figure><img src="./src/hero/learn.webp" width="960" height="720" alt="A lesson that rolls the rover's own wheel along a ruler" loading="lazy"><figcaption><b>Learn why.</b> Short lessons use the numbers from your own design, with the maths there when you want it.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="build" id="build">
+  <div class="build-in">
+    <div class="bench"><canvas id="bench" role="img" aria-label="The rover being put together, one step at a time"></canvas><img class="still" src="./src/hero/rover-solid.webp" width="960" height="720" alt="The finished rover" loading="lazy"></div>
+    <div class="guide">
+      <h2>It shows you how to put it together.</h2>
+      <ol id="steps">
+        <li><b>Tray and nose skid</b><span>Glue the skid into the round recess under the front of the tray.</span></li>
+        <li><b>Motors</b><span>Solder two wires to each motor. Lower it between the ribs, slide the shaft out through the side hole and fix it with a dab of hot glue.</span></li>
+        <li><b>Sonar eyes</b><span>Solder four thin wires straight to the sonar, then push its eyes through the nose from inside.</span></li>
+        <li><b>Battery</b><span>Lay the battery flat behind the sonar with double-sided tape. Leave it unplugged and never press or bend it.</span></li>
+        <li><b>Deck</b><span>Bring the wires up through the slots, then screw the deck to the four posts with M2 x 6 screws.</span></li>
+        <li><b>Controller and motor driver</b><span>Solder the battery wires to the pads under the controller. Tape both boards down and wire them as listed. Check plus and minus twice before you plug the battery in.</span></li>
+        <li><b>Wheels</b><span>Line up the flat of each shaft and press the wheels on. Leave about 1 mm between wheel and body.</span></li>
+        <li><b>Tyres</b><span>Stretch a tyre over each wheel until it drops between the two lips.</span></li>
+        <li><b>Lid</b><span>Press the lid on. It lifts off when you need the battery plug.</span></li>
+      </ol>
+      <div class="play" id="play" hidden><button class="btn quiet" data-go="-1">Back</button><button class="btn" data-go="0">Pause</button><button class="btn quiet" data-go="1">Next</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="start" id="start">
+  <div class="lead"><h2>Not sure what to make? Take one of these apart.</h2><p>Four finished designs. Open one, move the sliders, pull it to pieces.</p></div>
+  <ul>
+    <li><a href="./studio.html#rover"><img src="./src/hero/rover-solid.webp" width="960" height="720" alt="" loading="lazy"><b>Desk rover</b><span>A palm-size robot that sees with sonar eyes.</span></a></li>
+    <li><a href="./studio.html#clamp"><img src="./src/hero/clamp.webp" width="960" height="720" alt="" loading="lazy"><b>Headphone hook</b><span>Clamps to a desk edge. No drilling.</span></a></li>
+    <li><a href="./studio.html#gears"><img src="./src/hero/gears.webp" width="960" height="720" alt="" loading="lazy"><b>Gear reducer</b><span>Gears that really mesh. Watch them turn.</span></a></li>
+    <li><a href="./studio.html#box"><img src="./src/hero/box.webp" width="960" height="720" alt="" loading="lazy"><b>Sensor box</b><span>A snap-lid case for a small board, with vents.</span></a></li>
+  </ul>
+</section>
+
+<section class="meet" id="meet">
+  <div id="face"></div>
+  <div>
+    <h2>Caddy has feelings about your project.</h2>
+    <p>Caddy is the character you build with. It gets curious, excited and unsure, and you can see it on its face.</p>
+    <p>It remembers what you tell it, like the size of your printer or the name of your dog. Those notes are saved in your browser and sent along when you ask for something. You can read every one and erase any of them.</p>
+  </div>
+</section>
+
+<section class="files" id="files">
+  <h2>Take it all with you.</h2>
+  <dl>
+    <div><dt>STEP</dt><dd>Exact solids that open in other CAD programs, so you can keep working there.</dd></div>
+    <div><dt>STL</dt><dd>Meshes for your slicer, ready to 3D print.</dd></div>
+    <div><dt>PDF and DXF</dt><dd>A dimensioned drawing sheet with three views, holes and a parts table.</dd></div>
+      <div><dt>Parts list</dt><dd>Everything to buy, with how many, the spec that matters and links that search shops for it.</dd></div>
+    <div><dt>Build steps</dt><dd>The animated guide, plus a wiring plan when there are electronics.</dd></div>
+  </dl>
+</section>
+
+<section class="limits" id="limits">
+  <h2>Check these yourself.</h2>
+  <div>
+    <p class="big">Caddy can be wrong. Treat a new design like a first draft from a fast, keen friend.</p>
+    <p><b>Anything that holds weight.</b> Caddy does not test strength. If it could hurt someone when it breaks, have a person who knows check it.</p>
+    <p><b>Anything on mains power.</b> Get it checked by someone qualified before you plug it in.</p>
+    <p><b>Anything you order.</b> Caddy finds the search, you pick and buy the part in the shop yourself. Compare the size and voltage first.</p>
+  </div>
+</section>
+
+<section class="last">
+  <h2>What do you want to make?</h2>
+  <form class="ask" action="./studio.html">
+    <label for="ask2" class="sr">What do you want to make?</label>
+    <div><input id="ask2" name="ask" autocomplete="off" maxlength="600" enterkeyhint="go" placeholder="A box for my keys that hangs by the door"><button class="btn">Make it</button></div>
+  </form>
+</section>
+</main>
+<footer><a class="mark" href="#top">Caddy</a><nav aria-label="Footer"><a href="#how">How it works</a><a href="#build">Build steps</a><a href="#start">Starters</a><a href="#meet">Meet Caddy</a><a href="#files">Files</a><a href="#limits">Limits</a><a href="./studio.html">Studio</a></nav></footer>
+<noscript><p class="nos">Caddy runs its CAD engine in your browser, so the studio needs JavaScript turned on. This page reads fine without it.</p></noscript>
+</body>
+</html>

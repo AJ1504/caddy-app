@@ -1,0 +1,10 @@
+@font-face{font-family:Archivo;src:url(/fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--paper:#1238c9;--deep:#0b2590;--night:#071a66;--line:#fff;--pale:#dbe5ff;--amber:#ffb000;--ink:#0a1330;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:#fff;font:400 16px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-weight:650;font-stretch:118%;line-height:1.02;letter-spacing:-.015em;margin:0;text-wrap:balance}p{margin:0;text-wrap:pretty}
+a{color:inherit}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:var(--amber);color:var(--ink);font-weight:650;text-decoration:none;transition:transform .15s,background .15s}.btn:hover{background:#ffc23d}.btn:active{transform:scale(.97)}
+.btn.quiet{background:rgb(255 255 255/.12);color:#fff}.btn.quiet:hover{background:rgb(255 255 255/.2)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
